@@ -16,20 +16,6 @@ class CausalController extends Controller
       'description' => 'Descripción'  
     ];
 
-    public function applyValidator(Request $request) {
-        $validator = Validator::make($request->all(), $this->rules);
-        $validator->setAttributeNames($this->traductionAttributes);
-        $data = [];
-        if ($validator->fails()) {
-            $data = response()->json([
-                'errors' => $validator->errors(),
-                'data' => $request->all()
-            ], Response::HTTP_BAD_REQUEST);
-        }
-
-        return $data;
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -44,8 +30,8 @@ class CausalController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $this->applyValidator($request);
-        if (!empty($dara)) 
+        $data = $this->applyValidator($request, $this->rules, $this->traductionAttributes);
+        if (!empty($data)) 
         {
             return $data;
         }
@@ -60,24 +46,39 @@ class CausalController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Causal $causal)
     {
-        //
+        return response()->json($causal, Response::HTTP_OK);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Causal $causal)
     {
-        //
+        $data = $this->applyValidator($request, $this->rules, $this->traductionAttributes);
+        if (!empty($data)) 
+        {
+            return $data;
+        }
+        $causal->update($request->all());
+        $response = [
+            'message' => 'registro actualizado exitosamente',
+            'causal' => $causal
+        ];
+        return response()->json($response, Response::HTTP_OK);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Causal $causal)
     {
-        //
+        $causal->delete();
+        $response = [
+            'message' => 'registro eliminado exitosamente',
+            'causal' => $causal
+        ];
+        return response()->json($response, Response::HTTP_OK);
     }
 }
